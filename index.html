@@ -54,9 +54,9 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;fo
 "use strict";
 (() => {
 const MODES={
- easy:{speed:290,interval:.47,cap:30,aim:.10},
- hard:{speed:405,interval:.27,cap:48,aim:.20},
- expert:{speed:565,interval:.17,cap:70,aim:.30}
+ easy:{speed:405,interval:.27,cap:48,aim:.20},
+ hard:{speed:565,interval:.17,cap:70,aim:.30},
+ expert:{speed:755,interval:.115,cap:95,aim:.40}
 };
 function sweptHit(px0,py0,px1,py1,dx0,dy0,dx1,dy1,rr){
  const x=px0-dx0,y=py0-dy0,vx=(px1-dx1)-x,vy=(py1-dy1)-y,len=vx*vx+vy*vy;
@@ -73,14 +73,14 @@ const touchDevice=matchMedia("(pointer:coarse)").matches,player={x:0,y:0,r:8};
 const overlays=["startOverlay","touchOverlay","pauseOverlay","endOverlay"],modeButtons=[...document.querySelectorAll("[data-mode]")];
 let W=1,H=1,dpr=1,state="menu",dots=[],elapsed=0,spawnIn=0,lastFrame=0,countTo=0,touchId=null,pausedFrom="playing",keyboard=false,remainingCountdown=2,mode="easy",lastMouse=null;
 const keys=new Set(),best={easy:0,hard:0,expert:0};
-try{const prior={easy:'hard',hard:'expert'};for(const m of Object.keys(best)){let value=localStorage.getItem('dodgg.v3.best.'+m);if(value===null&&prior[m]){value=localStorage.getItem('dodgg.v2.best.'+prior[m]);if(value!==null)localStorage.setItem('dodgg.v3.best.'+m,value)}best[m]=Math.max(0,Number(value)||0)}const saved=localStorage.getItem('dodgg.v3.mode')||localStorage.getItem('dodgg.v2.mode');if(saved&&MODES[saved])mode=saved}catch{}
+try{const prior={easy:'hard',hard:'expert'};for(const m of Object.keys(best)){let value=localStorage.getItem('dodgg.v4.best.'+m);if(value===null&&prior[m]){value=localStorage.getItem('dodgg.v3.best.'+prior[m]);if(value===null&&m==='easy')value=localStorage.getItem('dodgg.v2.best.expert');if(value!==null)localStorage.setItem('dodgg.v4.best.'+m,value)}best[m]=Math.max(0,Number(value)||0)}const saved=localStorage.getItem('dodgg.v4.mode')||localStorage.getItem('dodgg.v3.mode')||localStorage.getItem('dodgg.v2.mode');if(saved&&MODES[saved])mode=saved}catch{}
 const seconds=n=>Math.max(0,n).toFixed(2);
 const scoreHTML=n=>seconds(n)+"<span>s</span>";
 const active=()=>state==="playing"||state==="countdown";
 function setState(next){state=next;arena.dataset.playing=String(active());$("countdown").hidden=next!=="countdown";cursor.dataset.visible=String(!active()&&lastMouse!==null&&!touchDevice);}
 function show(which){for(const id of overlays)$(id).hidden=id!==which}
 function updateHUD(){$("timer").innerHTML=scoreHTML(elapsed);$("best").innerHTML=scoreHTML(best[mode]);$("modeTag").textContent=mode;$("footerMode").textContent=mode;}
-function selectMode(m){if(!MODES[m])return;mode=m;for(const b of modeButtons)b.setAttribute("aria-pressed",String(b.dataset.mode===m));try{localStorage.setItem("dodgg.v3.mode",m)}catch{}updateHUD()}
+function selectMode(m){if(!MODES[m])return;mode=m;for(const b of modeButtons)b.setAttribute("aria-pressed",String(b.dataset.mode===m));try{localStorage.setItem("dodgg.v4.mode",m)}catch{}updateHUD()}
 function resetMenu(){elapsed=0;dots=[];touchId=null;keys.clear();setState("menu");show("startOverlay");updateHUD()}
 function resize(){const r=arena.getBoundingClientRect(),ow=W,oh=H;W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(active())pause("The playfield changed size.");for(const d of dots){d.x*=W/ow;d.y*=H/oh}player.x=ow>1?player.x*W/ow:W/2;player.y=oh>1?player.y*H/oh:H/2;draw()}
 new ResizeObserver(resize).observe(arena);
@@ -108,7 +108,7 @@ function draw(){
 }
 function frame(now){let dt=Math.max(0,(now-lastFrame)/1000);lastFrame=now;if(state==="countdown"){const left=Math.max(0,Math.ceil((countTo-now)/1000));$("countdown").textContent=left||"go";if(now>=countTo){setState("playing");dt=0;}}
  if(state==="playing"){if(dt>.6)pause("The game lost focus.");else{while(dt>0&&state==="playing"){const step=Math.min(dt,1/120);physics(step);dt-=step}updateHUD()}}draw();requestAnimationFrame(frame)}
-function end(reason){if(!["playing","countdown","paused","readyResume"].includes(state))return;setState("ended");touchId=null;keys.clear();const record=elapsed>best[mode]&&elapsed>.1;if(record){best[mode]=elapsed;try{localStorage.setItem("dodgg.v3.best."+mode,String(elapsed))}catch{}}
+function end(reason){if(!["playing","countdown","paused","readyResume"].includes(state))return;setState("ended");touchId=null;keys.clear();const record=elapsed>best[mode]&&elapsed>.1;if(record){best[mode]=elapsed;try{localStorage.setItem("dodgg.v4.best."+mode,String(elapsed))}catch{}}
  $("score").innerHTML=scoreHTML(elapsed);$("resultBest").textContent=seconds(best[mode])+"s";$("endMode").textContent=mode;$("record").hidden=!record;$("reason").textContent=reason;$("copy").textContent="copy score";show("endOverlay");updateHUD();$("again").focus({preventScroll:true})}
 function pause(reason){if(!active())return;pausedFrom=state;remainingCountdown=state==="countdown"?Math.max(.2,(countTo-performance.now())/1000):1;setState("paused");touchId=null;keys.clear();$("pauseHint").textContent=reason||"Ready when you are.";show("pauseOverlay")}
 function resume(e){if(touchDevice&&!keyboard){setState("readyResume");show("touchOverlay");$("touchOverlay").querySelector("h2").textContent="touch and hold to resume.";return}
