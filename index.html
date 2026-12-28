@@ -1,127 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f4f1">
-<meta name="description" content="DODGG — keep moving. Don't touch the dots. A minimalist reaction game.">
-<title>DODGG — Don't touch the dots.</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171717'/%3E%3Ccircle cx='22' cy='22' r='8' fill='white'/%3E%3Ccircle cx='44' cy='39' r='11' fill='%23fe5639'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#fff">
+<meta name="description" content="DODGG. Dodge the dots. Three difficulties. How long can you last?">
+<title>dodgg — don't touch the dots</title>
+<link rel="preload" href="/assets/comfortaa-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23141414'/%3E%3Ccircle cx='21' cy='21' r='6' fill='white'/%3E%3Ccircle cx='40' cy='39' r='10' fill='%23ff5438'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#f4f4f1;--paper:#fff;--ink:#141414;--muted:#6b6b65;--line:#d7d7d0;--accent:#ff533a;--radius:20px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{height:100vh;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}button:disabled{cursor:default;opacity:.45}button[hidden],[hidden]{display:none!important}
-.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;padding:25px clamp(18px,3.3vw,55px) 16px;max-width:1800px;margin:auto}
-.header{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.wordmark{display:flex;align-items:center;gap:12px}.mark{width:43px;height:43px;display:grid;place-items:center;background:var(--ink);border-radius:12px;position:relative;overflow:hidden;flex:none}.mark:before,.mark:after{content:"";position:absolute;border-radius:50%}.mark:before{width:11px;height:11px;background:white;left:10px;top:10px}.mark:after{width:17px;height:17px;background:var(--accent);right:7px;bottom:7px}
-.brand{font-size:28px;font-weight:900;letter-spacing:-2px;line-height:1}.sub{font-size:12px;letter-spacing:.03em;color:var(--muted);margin-top:4px;font-weight:600}
-.stats{display:flex;gap:26px;align-items:center;text-align:right}.stat{display:grid;gap:4px}.stat small{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}.stat strong{font-size:25px;line-height:1;font-weight:780;letter-spacing:-1.4px;font-variant-numeric:tabular-nums;min-width:4.2ch}.stat strong span{font:inherit;font-size:14px;letter-spacing:0;color:var(--muted);margin-left:2px}.state{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:650;white-space:nowrap}.state i{width:7px;height:7px;border-radius:50%;background:var(--muted)}.state[data-live="true"] i{background:var(--accent)}.state[data-live="true"]{color:var(--ink)}
-.arena{position:relative;min-width:0;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;touch-action:none;isolation:isolate}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.arena[data-playing="true"] canvas{cursor:none}
-.corner{position:absolute;pointer-events:none;z-index:2;font-size:10px;letter-spacing:.16em;color:#a6a6a0;font-weight:700}.tl{top:17px;left:19px}.br{bottom:17px;right:19px}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:3;padding:20px}.intro{max-width:510px;width:100%;text-align:center;position:relative}.intro:before{content:"";z-index:-1;position:absolute;inset:-32px -10px;background:radial-gradient(ellipse,white 58%,rgba(255,255,255,.0) 74%);pointer-events:none}
-.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:800;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}.eyebrow b{width:8px;height:8px;background:var(--accent);border-radius:50%;display:inline-block}
-h1{font-weight:900;font-size:clamp(2.9rem,8.8vw,7.2rem);line-height:.88;letter-spacing:-.09em;margin:20px auto 13px;white-space:nowrap}.intro h2{font-size:clamp(1.55rem,4vw,2.7rem);font-weight:810;letter-spacing:-.06em;margin:10px auto}.intro p{font-size:clamp(15px,2vw,18px);line-height:1.5;color:var(--muted);max-width:355px;margin:0 auto 23px}.actions{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap}.primary,.secondary{min-height:52px;border:0;border-radius:13px;padding:0 26px;font-weight:750;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:14px}.primary{background:var(--ink);color:white;transition:transform .15s,background .15s}.primary:hover{background:#353535;transform:translateY(-2px)}.primary:active{transform:scale(.98)}.primary .dot{width:10px;height:10px;background:var(--accent);border-radius:50%}.secondary{background:#efefeb;color:var(--ink);border:1px solid #e7e7e2}.secondary:hover{background:#e6e6e1}.hint{display:block;color:var(--muted);font-size:12px;margin-top:16px;font-weight:560}
-.countdown{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;font-size:clamp(100px,20vw,200px);font-weight:850;color:rgba(20,20,20,.13);letter-spacing:-.09em;font-variant-numeric:tabular-nums}
-.result{font-size:clamp(4rem,14vw,8.5rem);line-height:.9;font-weight:850;letter-spacing:-.085em;margin:16px auto 12px;font-variant-numeric:tabular-nums}.result span{font-size:35%;font-weight:700;letter-spacing:-.05em;color:var(--muted);margin-left:5px}
-.record{color:var(--accent);font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}.run-meta{display:flex;gap:20px;justify-content:center;margin:0 auto 24px;font-size:13px;color:var(--muted)}.run-meta strong{color:var(--ink);font-weight:750}
-.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-weight:600}.footer strong{color:var(--ink);font-weight:750}.keys{display:inline-flex;align-items:center;gap:7px}kbd{font:inherit;background:#e8e8e3;padding:3px 6px;color:var(--ink);border-radius:5px;font-weight:700}.difficulty{display:flex;align-items:center;gap:10px}.segments{display:flex;gap:3px}.segments i{display:block;width:16px;height:5px;border-radius:3px;background:#d7d7d0}.segments i.fill{background:var(--ink)}.segments i.fill:last-child{background:var(--accent)}
-@media(max-width:670px){.app{gap:10px;padding:15px 12px 10px}.header{gap:8px}.stats{gap:13px}.wordmark{gap:8px}.mark{width:35px;height:35px;border-radius:10px}.mark:before{width:9px;height:9px;left:8px;top:8px}.mark:after{width:13px;height:13px;right:6px;bottom:6px}.brand{font-size:24px;letter-spacing:-1.6px}.sub,.state{display:none}.stat strong{font-size:22px}.stat small{font-size:9px}.arena{border-radius:16px}.tl{left:14px;top:13px}.br{right:13px;bottom:13px}.footer .keys{display:none}.footer{font-size:11px}.difficulty{gap:5px}.segments i{width:10px}.intro p{margin-bottom:19px}.intro h1{font-size:clamp(3rem,14vw,6rem)}.hint{font-size:12px}.primary,.secondary{min-height:48px;padding:0 18px}.run-meta{gap:12px}.result{font-size:clamp(4rem,20vw,7rem)}}
-@media(max-height:500px){.app{gap:7px;padding-top:8px;padding-bottom:7px}.header .sub{display:none}.mark{height:32px;width:32px}.brand{font-size:22px}.intro h1{font-size:3rem;margin:10px auto}.intro p{margin-bottom:12px}.result{font-size:3.8rem}.hint{margin-top:8px}.record{margin-bottom:5px}.run-meta{margin-bottom:12px}}
+@font-face{font-family:Comfortaa;src:url('/assets/comfortaa-latin.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+:root{font-family:Comfortaa,ui-rounded,"Arial Rounded MT Bold",sans-serif;font-weight:600;--ink:#181818;--muted:#696969;--line:#dedede;--paper:#fff;--player:#ff5438;background:#fff;color:var(--ink);font-synthesis:none}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{height:100vh;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}button{font:inherit;border:0;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--ink);outline-offset:5px}button[hidden],[hidden]{display:none!important}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:18px;padding:24px clamp(16px,3.2vw,52px) 17px;max-width:1800px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px}.wordmark{font-weight:700;font-size:clamp(1.7rem,3vw,2.25rem);letter-spacing:-.075em;line-height:1;text-decoration:none;color:var(--ink)}.wordmark span{color:var(--player)}
+.stats{display:flex;align-items:center;gap:clamp(20px,4vw,52px);text-align:right}.stat{display:grid;gap:6px}.stat label{font-size:12px;color:var(--muted);font-weight:700}.stat strong{font-size:clamp(1.25rem,2.6vw,1.8rem);font-weight:700;line-height:1;letter-spacing:-.075em;font-variant-numeric:tabular-nums;min-width:4.2ch}.stat strong span{font-size:.55em;margin-left:2px;letter-spacing:0;color:var(--muted)}
+.mode-tag{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:.8rem;font-weight:700;text-transform:lowercase}
+.arena{position:relative;min-width:0;min-height:0;border:1.5px solid #dedede;border-radius:34px;overflow:hidden;touch-action:none;background:var(--paper);isolation:isolate}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:3;padding:22px;overflow:auto}
+.intro{width:100%;max-width:560px;text-align:center}.intro h1{font-size:clamp(3rem,7.6vw,6.75rem);font-weight:700;line-height:1.05;letter-spacing:-.085em;margin:0 0 20px}.intro h2{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.07em;line-height:1.12;margin:0 0 15px;font-weight:700}.intro p{font-size:clamp(.9rem,1.65vw,1.08rem);line-height:1.65;max-width:350px;color:var(--muted);margin:0 auto 26px}
+.mode-select{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:5px;gap:3px;max-width:100%;margin-bottom:18px;background:#fff}.mode-select button{background:transparent;border:0;border-radius:999px;padding:12px clamp(13px,2.65vw,29px);font-size:.92rem;font-weight:700;min-height:44px;line-height:1.15;white-space:nowrap}.mode-select button[aria-pressed=true]{background:var(--ink);color:white}.mode-select button:not([aria-pressed=true]):hover{background:#f2f2f2}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.primary,.secondary{border-radius:999px;min-height:56px;padding:0 31px;font-weight:700;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .14s,transform .14s}.primary{background:var(--ink);color:#fff}.primary:hover{background:#353535}.primary:active,.secondary:active{transform:scale(.97)}.secondary{background:white;border:1px solid var(--line)}.secondary:hover{background:#f3f3f3}.hint{display:block;margin:19px auto 0;font-size:.74rem;color:var(--muted);line-height:1.5;font-weight:600}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;font-size:clamp(5rem,18vw,12rem);font-weight:700;color:#e7e7e7;letter-spacing:-.085em;line-height:1;font-variant-numeric:tabular-nums}
+.result{font-size:clamp(3.3rem,11vw,7.5rem);font-weight:700;line-height:1;letter-spacing:-.09em;margin:0 auto 16px;font-variant-numeric:tabular-nums}.result span{font-size:.35em;color:var(--muted);letter-spacing:0;margin-left:4px}.record{font-size:.85rem;font-weight:700;margin-bottom:12px}.run-meta{font-size:.8rem;color:var(--muted);margin-bottom:24px}.run-meta strong{color:var(--ink)}.mode-overline{font-size:.8rem;color:var(--muted);font-weight:700;margin-bottom:13px;text-transform:lowercase}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.74rem;color:var(--muted);line-height:1.5}footer strong{color:var(--ink)}kbd{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-weight:700}.desktop-help{display:flex;align-items:center;gap:7px}.foot-mode{margin-left:auto}
+#customCursor{display:none;width:16px;height:16px;border-radius:50%;background:var(--player);position:fixed;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;z-index:1000}
+@media(pointer:fine){html,body,body *{cursor:none!important}#customCursor[data-visible=true]{display:block}}
+@media(max-width:670px){.app{gap:12px;padding:17px 12px 11px}.arena{border-radius:25px}.wordmark{font-size:1.7rem}.stats{gap:14px}.stat label{font-size:10px}.stat strong{font-size:1.25rem}.mode-tag{display:none}.intro h1{font-size:clamp(2.8rem,13vw,5rem);margin-bottom:14px}.intro p{font-size:.88rem;margin-bottom:21px}.mode-select{margin-bottom:16px}.mode-select button{padding:10px 15px;font-size:.84rem}.primary,.secondary{min-height:49px;padding:0 23px;font-size:.87rem}.desktop-help{display:none}.intro{max-width:400px}.overlay{padding:18px}.result{font-size:clamp(3.7rem,17vw,6rem)}.hint{margin-top:14px}.foot-mode{margin-left:0}}
+@media(max-height:480px){.app{padding-top:8px;padding-bottom:8px;gap:8px}.intro h1{font-size:2.9rem;margin-bottom:9px}.intro p{font-size:.85rem;margin-bottom:12px}.mode-select{margin-bottom:10px}.mode-select button{min-height:35px;padding-top:7px;padding-bottom:7px}.primary,.secondary{min-height:43px}.hint{margin-top:9px}.result{font-size:3.1rem}.run-meta{margin-bottom:12px}.record{margin-bottom:5px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
 </head>
 <body>
 <main class="app">
- <header class="header">
- <div class="wordmark"><div class="mark" aria-hidden="true"></div><div><div class="brand">DODGG.</div><div class="sub">A game of avoidance.</div></div></div>
- <div class="stats"><div class="state" id="status"><i></i><span>Stand by</span></div><div class="stat"><small>Time</small><strong id="timer">0.00<span>s</span></strong></div><div class="stat"><small>Best</small><strong id="best">0.00<span>s</span></strong></div></div>
- </header>
- <section class="arena" id="arena" aria-label="DODGG playing field">
-  <canvas id="field" aria-hidden="true"></canvas>
-  <div class="corner tl" aria-hidden="true">PLAYFIELD / 01</div><div class="corner br" aria-hidden="true">NO CONTACT.</div>
-  <div class="countdown" id="countdown" hidden></div>
-  <div class="overlay" id="startOverlay"><div class="intro">
-   <div class="eyebrow"><b></b> Precision survival</div><h1>DODGG.</h1>
-   <p>Don't touch the black dots. Stay alive as long as you can. Every second counts.</p>
-   <div class="actions"><button class="primary" id="start"><span class="dot"></span> Start game</button></div>
-   <span class="hint" id="controlHint">Move your mouse to dodge. Space to start.</span>
-  </div></div>
-  <div class="overlay" id="touchOverlay" hidden><div class="intro"><div class="eyebrow"><b></b> Ready?</div><h2>Touch and hold.</h2><p>Drag anywhere in the arena to move your player. Keep your finger down.</p></div></div>
-  <div class="overlay" id="pauseOverlay" hidden><div class="intro"><div class="eyebrow"><b></b> On hold</div><h2>Paused.</h2><p id="pauseHint">Resume from where you left off.</p><div class="actions"><button class="primary" id="resume">Resume</button><button class="secondary" id="quit">End run</button></div></div></div>
-  <div class="overlay" id="endOverlay" hidden><div class="intro"><div class="eyebrow"><b></b> Run over</div><div class="result" id="score">0.00<span>s</span></div><div id="record" class="record" hidden>New personal best</div><p id="reason">You touched a dot.</p><div class="run-meta"><span>Best <strong id="resultBest">0.00s</strong></span><span>Level <strong id="resultLevel">01</strong></span></div><div class="actions"><button class="primary" id="again"><span class="dot"></span> Play again</button><button class="secondary" id="copy">Copy score</button></div><span class="hint">One more run?</span></div></div>
- </section>
- <footer class="footer"><div class="keys">Move to dodge <span>·</span> <kbd>P</kbd> pause <span>·</span> <kbd>Space</kbd> start / retry</div><div class="difficulty"><span>Level <strong id="level">01</strong></span><div class="segments" id="segments" aria-hidden="true"><i class="fill"></i><i></i><i></i><i></i><i></i></div></div><span>LOCAL BEST SAVED</span></footer>
+<header><div class="wordmark" aria-label="Dodgg">dodgg<span>.</span></div><div class="stats"><span class="mode-tag" id="modeTag">easy</span><div class="stat"><label>Time</label><strong id="timer">0.00<span>s</span></strong></div><div class="stat"><label>Best</label><strong id="best">0.00<span>s</span></strong></div></div></header>
+<section class="arena" id="arena" aria-label="DODGG playing field">
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="countdown" id="countdown" hidden></div>
+<div class="overlay" id="startOverlay"><div class="intro">
+<h1>don't touch<br>the dots<span style="color:var(--player)">.</span></h1>
+<p>Choose your difficulty. See how long you can last.</p>
+<div class="mode-select" role="group" aria-label="Difficulty"><button data-mode="easy" aria-pressed="true">easy</button><button data-mode="hard" aria-pressed="false">hard</button><button data-mode="expert" aria-pressed="false">expert</button></div>
+<div class="actions"><button class="primary" id="start">play</button></div>
+<span class="hint" id="controlHint">Move your mouse to dodge. Space to play.</span></div></div>
+<div class="overlay" id="touchOverlay" hidden><div class="intro"><h2>touch and hold.</h2><p>Drag to move. Keep your finger on the playfield.</p></div></div>
+<div class="overlay" id="pauseOverlay" hidden><div class="intro"><h2>paused.</h2><p id="pauseHint">Ready when you are.</p><div class="actions"><button class="primary" id="resume">resume</button><button class="secondary" id="quit">end run</button></div></div></div>
+<div class="overlay" id="endOverlay" hidden><div class="intro"><div class="mode-overline" id="endMode">easy</div><div class="result" id="score">0.00<span>s</span></div><div class="record" id="record" hidden>new personal best!</div><p id="reason">You touched a dot.</p><div class="run-meta">Best <strong id="resultBest">0.00s</strong></div><div class="actions"><button class="primary" id="again">play again</button><button class="secondary" id="change">change difficulty</button><button class="secondary" id="copy">copy score</button></div></div></div>
+</section>
+<footer><div class="desktop-help"><kbd>space</kbd> play or retry <span>·</span> <kbd>p</kbd> pause</div><span id="footerControl">Stay inside the playfield.</span><span class="foot-mode"><strong id="footerMode">easy</strong> · best saved on this device</span></footer>
 </main>
+<div id="customCursor" aria-hidden="true"></div>
 <script>
 "use strict";
 (() => {
-// Physics is continuous on each simulation step: relative swept circles prevent tunnelling.
+const MODES={
+ easy:{speed:185,interval:.78,cap:19,aim:.02},
+ hard:{speed:290,interval:.47,cap:30,aim:.10},
+ expert:{speed:405,interval:.27,cap:48,aim:.20}
+};
 function sweptHit(px0,py0,px1,py1,dx0,dy0,dx1,dy1,rr){
- const x=px0-dx0,y=py0-dy0,vx=(px1-dx1)-x,vy=(py1-dy1)-y;
- const len=vx*vx+vy*vy,t=len?Math.max(0,Math.min(1,-(x*vx+y*vy)/len)):0;
+ const x=px0-dx0,y=py0-dy0,vx=(px1-dx1)-x,vy=(py1-dy1)-y,len=vx*vx+vy*vy;
+ const t=len?Math.max(0,Math.min(1,-(x*vx+y*vy)/len)):0;
  return (x+vx*t)**2+(y+vy*t)**2<=rr*rr;
 }
-function difficulty(s){return {level:Math.min(99,1+Math.floor(s/12)),interval:Math.max(.19,.97-s*.012),speed:Math.min(720,145+s*4.3),cap:Math.min(75,Math.floor(9+s*.66))}}
-const $=id=>document.getElementById(id),arena=$("arena"),canvas=$("field"),ctx=canvas.getContext("2d");
-const touchDevice=matchMedia("(pointer: coarse)").matches;
-const player={x:0,y:0,r:5.5,px:0,py:0};
-const overlays=["startOverlay","touchOverlay","pauseOverlay","endOverlay"];
-let W=1,H=1,dpr=1,state="menu",dots=[],elapsed=0,spawnIn=0,lastFrame=0,countTo=0,best=0,touchId=null,pausedFrom="playing",keyboard=false,lastMilestone=-1,pausedAt=0,remainingCountdown=3;
-let input={x:0,y:0},keys=new Set(),lastReason="";
-try{best=Math.max(0,Number(localStorage.getItem("dodgg.best.v1"))||0)}catch{}
+function difficulty(mode,s){
+ const base=MODES[mode],r=Math.max(0,Math.min(1,s/4));
+ const ramp=1-(1-r)*(1-r); // reach each mode's fixed pace after four seconds
+ return {speed:base.speed*(.57+.43*ramp),interval:base.interval*(1.45-.45*ramp),cap:base.cap,aim:base.aim};
+}
+const $=id=>document.getElementById(id),arena=$("arena"),canvas=$("field"),ctx=canvas.getContext("2d"),cursor=$("customCursor");
+const touchDevice=matchMedia("(pointer:coarse)").matches,player={x:0,y:0,r:8};
+const overlays=["startOverlay","touchOverlay","pauseOverlay","endOverlay"],modeButtons=[...document.querySelectorAll("[data-mode]")];
+let W=1,H=1,dpr=1,state="menu",dots=[],elapsed=0,spawnIn=0,lastFrame=0,countTo=0,touchId=null,pausedFrom="playing",keyboard=false,remainingCountdown=2,mode="easy",lastMouse=null;
+const keys=new Set(),best={easy:0,hard:0,expert:0};
+try{for(const m of Object.keys(best))best[m]=Math.max(0,Number(localStorage.getItem("dodgg.v2.best."+m))||0);const saved=localStorage.getItem("dodgg.v2.mode");if(saved&&MODES[saved])mode=saved}catch{}
 const seconds=n=>Math.max(0,n).toFixed(2);
-function numberHTML(n){return seconds(n)+"<span>s</span>"}
-function show(which){overlays.forEach(id=>$(id).hidden=id!==which)}
-function updateHUD(){const d=difficulty(elapsed);$("timer").innerHTML=numberHTML(elapsed);$("best").innerHTML=numberHTML(best);$("level").textContent=String(d.level).padStart(2,"0");Array.from($("segments").children).forEach((el,i)=>el.classList.toggle("fill",i<Math.min(5,d.level)))}
-function status(s,live=false){$("status").querySelector("span").textContent=s;$("status").dataset.live=String(live)}
-function setState(next){state=next;arena.dataset.playing=String(next==="playing"||next==="countdown");$("countdown").hidden=next!=="countdown";}
-function resize(){const r=arena.getBoundingClientRect();const ow=W,oh=H;W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(state==="playing"||state==="countdown"){pause("The playing field changed size.");}if(ow>1&&oh>1){for(const d of dots){d.x*=W/ow;d.y*=H/oh}player.x*=W/ow;player.y*=H/oh;input={x:player.x,y:player.y}}else{player.x=W/2;player.y=H/2;input={x:player.x,y:player.y}}draw()}
+const scoreHTML=n=>seconds(n)+"<span>s</span>";
+const active=()=>state==="playing"||state==="countdown";
+function setState(next){state=next;arena.dataset.playing=String(active());$("countdown").hidden=next!=="countdown";cursor.dataset.visible=String(!active()&&lastMouse!==null&&!touchDevice);}
+function show(which){for(const id of overlays)$(id).hidden=id!==which}
+function updateHUD(){$("timer").innerHTML=scoreHTML(elapsed);$("best").innerHTML=scoreHTML(best[mode]);$("modeTag").textContent=mode;$("footerMode").textContent=mode;}
+function selectMode(m){if(!MODES[m])return;mode=m;for(const b of modeButtons)b.setAttribute("aria-pressed",String(b.dataset.mode===m));try{localStorage.setItem("dodgg.v2.mode",m)}catch{}updateHUD()}
+function resetMenu(){elapsed=0;dots=[];touchId=null;keys.clear();setState("menu");show("startOverlay");updateHUD()}
+function resize(){const r=arena.getBoundingClientRect(),ow=W,oh=H;W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(active())pause("The playfield changed size.");for(const d of dots){d.x*=W/ow;d.y*=H/oh}player.x=ow>1?player.x*W/ow:W/2;player.y=oh>1?player.y*H/oh:H/2;draw()}
 new ResizeObserver(resize).observe(arena);
-function pointer(e){const r=arena.getBoundingClientRect();return {x:Math.max(player.r,Math.min(W-player.r,e.clientX-r.left)),y:Math.max(player.r,Math.min(H-player.r,e.clientY-r.top-(e.pointerType==="touch"?28:0)))}}
-function moveTo(p){if(state==="playing"&&dots.some(d=>sweptHit(player.x,player.y,p.x,p.y,d.x,d.y,d.x,d.y,d.r+player.r))){player.x=p.x;player.y=p.y;end("You touched a dot.");return}player.x=p.x;player.y=p.y;input=p}
-function begin(p){elapsed=0;dots=[];spawnIn=0;lastMilestone=-1;input=p;player.x=p.x;player.y=p.y;player.px=p.x;player.py=p.y;lastFrame=performance.now();countTo=lastFrame+3000;remainingCountdown=3;show(null);setState("countdown");status("Get ready",true);updateHUD();$("countdown").textContent="3"}
-function requestStart(e){keyboard=e?.type==="keydown";if(touchDevice&&!keyboard){$("touchOverlay").querySelector("h2").textContent="Touch and hold.";show("touchOverlay");setState("ready");status("Ready");return}let p=(e&&e.type==="click"&&e.detail>0)?pointer({clientX:e.clientX,clientY:e.clientY,pointerType:"mouse"}):{x:W/2,y:H/2};begin(p)}
-function spawn(s){const q=difficulty(s),scale=Math.max(.73,Math.min(1,Math.min(W,H)/450)),r=(7+Math.random()*12)*scale,margin=r+8;let x,y;const edge=Math.floor(Math.random()*4);if(edge===0){x=-margin;y=Math.random()*H}else if(edge===1){x=W+margin;y=Math.random()*H}else if(edge===2){x=Math.random()*W;y=-margin}else{x=Math.random()*W;y=H+margin}
- // Aim through the interior; a small proportion travel towards the player's earlier position.
- let tx,ty;if(s>8&&Math.random()<.25){tx=player.x+(Math.random()-.5)*Math.min(250,W*.5);ty=player.y+(Math.random()-.5)*Math.min(250,H*.5)}else{tx=W*(.12+Math.random()*.76);ty=H*(.12+Math.random()*.76)}
- const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy)||1;const v=q.speed*(.68+Math.random()*.64)*scale;dots.push({x,y,r,vx:dx/len*v,vy:dy/len*v});}
-function physics(dt){if(state!=="playing")return;const d=difficulty(elapsed);elapsed+=dt;spawnIn-=dt;if(spawnIn<=0&&dots.length<d.cap){spawn(elapsed);spawnIn=d.interval*(.75+Math.random()*.5);if(elapsed>34&&Math.random()<.24&&dots.length<d.cap)spawn(elapsed)}let px=player.x,py=player.y;
- if(keyboard){let dx=Number(keys.has("ArrowRight")||keys.has("d"))-Number(keys.has("ArrowLeft")||keys.has("a")),dy=Number(keys.has("ArrowDown")||keys.has("s"))-Number(keys.has("ArrowUp")||keys.has("w"));let l=Math.hypot(dx,dy)||1;const speed=370;player.x=Math.max(player.r,Math.min(W-player.r,px+dx/l*speed*dt));player.y=Math.max(player.r,Math.min(H-player.r,py+dy/l*speed*dt));}
+function pointer(e){const r=arena.getBoundingClientRect();return {x:Math.max(player.r,Math.min(W-player.r,e.clientX-r.left)),y:Math.max(player.r,Math.min(H-player.r,e.clientY-r.top-(e.pointerType==="touch"?32:0)))}}
+function place(p){player.x=p.x;player.y=p.y}
+function moveTo(p){if(state==="playing"&&dots.some(d=>sweptHit(player.x,player.y,p.x,p.y,d.x,d.y,d.x,d.y,d.r+player.r))){place(p);end("You touched a dot.");return}place(p)}
+function begin(p){elapsed=0;dots=[];spawnIn=0;place(p);lastFrame=performance.now();countTo=lastFrame+2000;remainingCountdown=2;show(null);setState("countdown");updateHUD();$("countdown").textContent="2"}
+function requestStart(e){keyboard=!!(e?.type==="keydown"||e?.detail===0);if(touchDevice&&!keyboard){$("touchOverlay").querySelector("h2").textContent="touch and hold.";show("touchOverlay");setState("ready");return}const p=keyboard?{x:W/2,y:H/2}:pointer(e);begin(p)}
+function spawn(){const q=difficulty(mode,elapsed),scale=Math.max(.7,Math.min(1,Math.min(W,H)/450)),r=(8+Math.random()*11)*scale,margin=r+10;let x,y;switch(Math.floor(Math.random()*4)){case 0:x=-margin;y=Math.random()*H;break;case 1:x=W+margin;y=Math.random()*H;break;case 2:x=Math.random()*W;y=-margin;break;default:x=Math.random()*W;y=H+margin;}
+ let tx,ty;if(Math.random()<q.aim){tx=player.x+(Math.random()-.5)*Math.min(160,W*.36);ty=player.y+(Math.random()-.5)*Math.min(160,H*.36)}else{tx=W*(.1+Math.random()*.8);ty=H*(.1+Math.random()*.8)}
+ const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy)||1;
+ const v=q.speed*(.8+Math.random()*.4)*scale;dots.push({x,y,r,vx:dx/len*v,vy:dy/len*v});}
+function physics(dt){if(state!=="playing")return;elapsed+=dt;const q=difficulty(mode,elapsed);spawnIn-=dt;if(spawnIn<=0&&dots.length<q.cap){spawn();spawnIn=q.interval*(.85+Math.random()*.3)}
+ let px=player.x,py=player.y;
+ if(keyboard){let dx=Number(keys.has("ArrowRight")||keys.has("d"))-Number(keys.has("ArrowLeft")||keys.has("a")),dy=Number(keys.has("ArrowDown")||keys.has("s"))-Number(keys.has("ArrowUp")||keys.has("w")),l=Math.hypot(dx,dy)||1;player.x=Math.max(player.r,Math.min(W-player.r,px+dx/l*390*dt));player.y=Math.max(player.r,Math.min(H-player.r,py+dy/l*390*dt))}
  for(const o of dots){const ox=o.x,oy=o.y;o.x+=o.vx*dt;o.y+=o.vy*dt;if(sweptHit(px,py,player.x,player.y,ox,oy,o.x,o.y,o.r+player.r)){end("You touched a dot.");return}}
- dots=dots.filter(o=>o.x>=-80&&o.y>=-80&&o.x<=W+80&&o.y<=H+80);
+ dots=dots.filter(o=>o.x>=-80&&o.y>=-80&&o.x<=W+80&&o.y<=H+80)
 }
-function decor(t){const pts=[[.10,.14,11],[.86,.19,22],[.22,.77,20],[.91,.71,10],[.13,.52,6],[.72,.86,12],[.71,.09,7]];for(let i=0;i<pts.length;i++){const [x,y,r]=pts[i];ctx.fillStyle="#191919";ctx.beginPath();ctx.arc(W*x+Math.sin(t*.0006+i)*12,H*y+Math.cos(t*.0007+i)*9,r,0,Math.PI*2);ctx.fill();}}
-function draw(t=performance.now()){
- if(!ctx)return;ctx.clearRect(0,0,W,H);
- ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
- if(state==="menu"||state==="ready"){decor(t);return}
- for(const o of dots){ctx.fillStyle="#111";ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();}
- if(state!=="ended"){ctx.strokeStyle="rgba(255,83,58,.35)";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(player.x,player.y,player.r+5,0,Math.PI*2);ctx.stroke();}
- ctx.fillStyle="#ff533a";ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();
- if(state==="ended"){ctx.fillStyle="rgba(255,255,255,.87)";ctx.fillRect(0,0,W,H)}
+function draw(){
+ ctx.clearRect(0,0,W,H);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+ if(state==="menu"||state==="ready"){const dotsPreview=[[.13,.17,10],[.87,.24,16],[.16,.80,15],[.84,.78,8]];for(const [x,y,r] of dotsPreview){ctx.fillStyle="#181818";ctx.beginPath();ctx.arc(W*x,H*y,Math.min(r,W*.03),0,Math.PI*2);ctx.fill()}return}
+ for(const d of dots){ctx.fillStyle="#181818";ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill()}
+ if(state!=="ended"){ctx.fillStyle="#ff5438";ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill()}
+ if(state==="ended"||state==="paused"||state==="readyResume"){ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(0,0,W,H)}
 }
-function frame(now){let dt=Math.max(0,(now-lastFrame)/1000);lastFrame=now;if(state==="countdown"){let left=Math.max(0,Math.ceil((countTo-now)/1000));$("countdown").textContent=left||"GO";if(now>=countTo){setState("playing");status("Live",true);dt=0;spawnIn=0}}
- if(state==="playing"){if(dt>.6){pause("The game lost focus.");}else{while(dt>0&&state==="playing"){const step=Math.min(dt,1/120);physics(step);dt-=step}updateHUD();}}
- draw(now);requestAnimationFrame(frame)}
-function end(reason){if(!["playing","countdown","paused","readyResume"].includes(state))return;lastReason=reason;setState("ended");touchId=null;keys.clear();let record=elapsed>best&&elapsed>.1;if(record){best=elapsed;try{localStorage.setItem("dodgg.best.v1",String(best))}catch{}}
- $("score").innerHTML=numberHTML(elapsed);$("resultBest").textContent=seconds(best)+"s";$("resultLevel").textContent=String(difficulty(elapsed).level).padStart(2,"0");$("record").hidden=!record;$("reason").textContent=lastReason;$("copy").textContent="Copy score";show("endOverlay");status("Run over");updateHUD();$("again").focus({preventScroll:true});}
-function pause(reason){if(state!=="playing"&&state!=="countdown")return;pausedFrom=state;remainingCountdown=state==="countdown"?Math.max(.2,(countTo-performance.now())/1000):1;setState("paused");touchId=null;keys.clear();$("pauseHint").textContent=reason||"Resume from where you left off.";show("pauseOverlay");status("Paused")}
-function resume(e){const now=performance.now();if(!keyboard&&e?.type==="click"&&e.detail>0&&!touchDevice){const p=pointer({clientX:e.clientX,clientY:e.clientY,pointerType:"mouse"});player.x=p.x;player.y=p.y;input=p;}if(touchDevice&&!keyboard){setState("readyResume");show("touchOverlay");$("touchOverlay").querySelector("h2").textContent="Touch and hold to resume.";return}show(null);countTo=now+(pausedFrom==="countdown"?remainingCountdown:1)*1000;lastFrame=now;setState("countdown");$("countdown").textContent=Math.ceil((countTo-now)/1000);status("Get ready",true);}
-arena.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&e.pointerId!==touchId)return;if(state==="playing"||state==="countdown"){keyboard=false;moveTo(pointer(e))}});
+function frame(now){let dt=Math.max(0,(now-lastFrame)/1000);lastFrame=now;if(state==="countdown"){const left=Math.max(0,Math.ceil((countTo-now)/1000));$("countdown").textContent=left||"go";if(now>=countTo){setState("playing");dt=0;}}
+ if(state==="playing"){if(dt>.6)pause("The game lost focus.");else{while(dt>0&&state==="playing"){const step=Math.min(dt,1/120);physics(step);dt-=step}updateHUD()}}draw();requestAnimationFrame(frame)}
+function end(reason){if(!["playing","countdown","paused","readyResume"].includes(state))return;setState("ended");touchId=null;keys.clear();const record=elapsed>best[mode]&&elapsed>.1;if(record){best[mode]=elapsed;try{localStorage.setItem("dodgg.v2.best."+mode,String(elapsed))}catch{}}
+ $("score").innerHTML=scoreHTML(elapsed);$("resultBest").textContent=seconds(best[mode])+"s";$("endMode").textContent=mode;$("record").hidden=!record;$("reason").textContent=reason;$("copy").textContent="copy score";show("endOverlay");updateHUD();$("again").focus({preventScroll:true})}
+function pause(reason){if(!active())return;pausedFrom=state;remainingCountdown=state==="countdown"?Math.max(.2,(countTo-performance.now())/1000):1;setState("paused");touchId=null;keys.clear();$("pauseHint").textContent=reason||"Ready when you are.";show("pauseOverlay")}
+function resume(e){if(touchDevice&&!keyboard){setState("readyResume");show("touchOverlay");$("touchOverlay").querySelector("h2").textContent="touch and hold to resume.";return}
+ if(!keyboard&&lastMouse)place(pointer(lastMouse));show(null);const now=performance.now();countTo=now+(pausedFrom==="countdown"?remainingCountdown:1)*1000;lastFrame=now;setState("countdown");$("countdown").textContent=Math.ceil((countTo-now)/1000)}
+document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;lastMouse={clientX:e.clientX,clientY:e.clientY,pointerType:"mouse"};cursor.style.left=e.clientX+"px";cursor.style.top=e.clientY+"px";cursor.dataset.visible=String(!active());},{passive:true});
+document.addEventListener("pointerleave",()=>{cursor.dataset.visible="false";lastMouse=null});
+arena.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&e.pointerId!==touchId)return;if(active()){keyboard=false;moveTo(pointer(e))}});
 arena.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch"&&!keyboard&&state==="playing")end("Your cursor left the playfield.");else if(e.pointerType!=="touch"&&!keyboard&&state==="countdown")pause("Keep your cursor inside the playfield.")});
-arena.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;if(e.pointerType==="touch"&&(state==="ready"||state==="readyResume")){e.preventDefault();touchId=e.pointerId;arena.setPointerCapture(e.pointerId);if(state==="readyResume"){let p=pointer(e);if(dots.some(d=>Math.hypot(d.x-p.x,d.y-p.y)<=d.r+player.r)){end("You touched a dot.");return}player.x=p.x;player.y=p.y;input=p;show(null);countTo=performance.now()+1000;lastFrame=performance.now();setState("countdown");status("Get ready",true)}else begin(pointer(e));}});
-function released(e){if(e.pointerId===touchId){touchId=null;if(state==="playing"||state==="countdown")end("You lifted your finger.");}}
+arena.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;if(e.pointerType==="touch"&&(state==="ready"||state==="readyResume")){e.preventDefault();touchId=e.pointerId;arena.setPointerCapture(touchId);if(state==="readyResume"){place(pointer(e));show(null);countTo=performance.now()+1000;lastFrame=performance.now();setState("countdown");$("countdown").textContent="1"}else begin(pointer(e))}});
+function released(e){if(e.pointerId===touchId){touchId=null;if(active())end("You lifted your finger.")}}
 arena.addEventListener("pointerup",released);arena.addEventListener("pointercancel",released);
-window.addEventListener("blur",()=>pause("The game lost focus."));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)pause("The game lost focus.")});
-window.addEventListener("keydown",e=>{if(e.repeat)return;if(e.code==="Space"&&!e.target.closest("button")){e.preventDefault();if(state==="menu"||state==="ended")requestStart(e);else if(state==="paused")resume();}if((e.key==="p"||e.key==="Escape")&&(state==="playing"||state==="countdown")){e.preventDefault();pause()}else if((e.key==="p"||e.key==="Escape")&&state==="paused"){e.preventDefault();resume()}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","w","a","s","d"].includes(e.key)){e.preventDefault();keys.add(e.key);keyboard=true}});
+window.addEventListener("blur",()=>{cursor.dataset.visible="false";lastMouse=null;pause("The game lost focus.")});document.addEventListener("visibilitychange",()=>{if(document.hidden)pause("The game lost focus.")});
+window.addEventListener("keydown",e=>{if(e.repeat)return;if(e.code==="Space"&&!e.target.closest("button")){e.preventDefault();if(state==="menu"||state==="ended")requestStart(e);else if(state==="paused")resume(e)}if((e.key==="p"||e.key==="Escape")&&active()){e.preventDefault();pause()}else if((e.key==="p"||e.key==="Escape")&&state==="paused"){e.preventDefault();resume(e)}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","w","a","s","d"].includes(e.key)&&active()){e.preventDefault();keys.add(e.key);keyboard=true}});
 window.addEventListener("keyup",e=>keys.delete(e.key));
-$("start").addEventListener("click",requestStart);$("again").addEventListener("click",requestStart);$("resume").addEventListener("click",resume);$("quit").addEventListener("click",()=>end("You ended the run."));
-$("copy").addEventListener("click",async()=>{const msg="I survived "+seconds(elapsed)+"s in DODGG. Can you beat me? "+location.origin;try{await navigator.clipboard.writeText(msg);$("copy").textContent="Copied!"}catch{const ta=document.createElement("textarea");ta.value=msg;document.body.appendChild(ta);ta.select();let copied=false;try{copied=document.execCommand("copy")}catch{}ta.remove();$("copy").textContent=copied?"Copied!":"Copy unavailable"}});
-if(touchDevice)$("controlHint").textContent="Touch and drag to dodge.";
-updateHUD();resize();lastFrame=performance.now();requestAnimationFrame(frame);
+modeButtons.forEach(b=>b.addEventListener("click",()=>selectMode(b.dataset.mode)));
+$("start").addEventListener("click",requestStart);$("again").addEventListener("click",requestStart);$("resume").addEventListener("click",resume);$("quit").addEventListener("click",()=>end("You ended the run."));$("change").addEventListener("click",resetMenu);
+$("copy").addEventListener("click",async()=>{let msg="I survived "+seconds(elapsed)+"s on "+mode+" in dodgg. Can you beat me? "+location.origin;try{await navigator.clipboard.writeText(msg);$("copy").textContent="copied!"}catch{$("copy").textContent="copy unavailable"}});
+if(touchDevice){$("controlHint").textContent="Touch and drag to dodge.";$("footerControl").textContent="Keep your finger down."}
+selectMode(mode);resize();lastFrame=performance.now();requestAnimationFrame(frame);
 })();
 </script>
 </body>
