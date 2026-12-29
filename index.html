@@ -14,7 +14,11 @@
 :root[data-theme="midnight"]{--ink:#f1f1f3;--muted:#a9a9b1;--line:#383840;--paper:#151519;--page:#0b0b0d;--player:#ff6a4c;--dot:#eeeeef;--btn:#f1f1f3;--btnText:#131316;--btnHover:#d7d7dc;--hover:#28282e;--count:#38383e;--scrim:rgba(0,0,0,.64);color-scheme:dark}
 :root[data-theme="acid"]{--ink:#2c173d;--muted:#453451;--line:#282030;--paper:#dbff28;--page:#bdff00;--player:#7700ec;--dot:#221129;--btn:#261335;--btnText:#e4ff45;--btnHover:#49255a;--hover:#ceec20;--count:#9fbc12;--scrim:rgba(44,23,61,.57)}
 :root[data-theme="bubblegum"]{--ink:#380e66;--muted:#702065;--line:#ae4599;--paper:#ffc5ed;--page:#ff77cd;--player:#154dff;--dot:#850ab8;--btn:#3d106e;--btnText:#fff;--btnHover:#642997;--hover:#ffabe2;--count:#eca8dc;--scrim:rgba(62,13,91,.48)}
+:root[data-theme="blue"]{--ink:#e7f4ff;--muted:#a9c8e7;--line:#27486a;--paper:#0d2440;--page:#071a2e;--player:#28e5fd;--dot:#9cc5ff;--btn:#97caff;--btnText:#071a2e;--btnHover:#bee0ff;--hover:#183a5c;--count:#29486c;--scrim:rgba(4,15,34,.70);color-scheme:dark}
+:root[data-theme="inferno"]{--ink:#fff0df;--muted:#d8ad99;--line:#683b30;--paper:#200e0c;--page:#140908;--player:#ffad35;--dot:#fff0da;--btn:#ff8a35;--btnText:#220c06;--btnHover:#ffab58;--hover:#3c1a13;--count:#633023;--scrim:rgba(18,5,2,.75);color-scheme:dark}
+:root[data-theme="inferno"] #customCursor{background:radial-gradient(circle,#fff4b3 0%,#ffbe3d 50%,#ff651b 100%);box-shadow:0 0 6px #ff9a32,0 0 14px #ff4d1d88}
 
+ 
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{height:100vh;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}button{font:inherit;border:0;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--ink);outline-offset:5px}button[hidden],[hidden]{display:none!important}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:18px;padding:24px clamp(16px,3.2vw,52px) 17px;max-width:1800px;margin:auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:14px}.wordmark{font-weight:700;font-size:clamp(1.7rem,3vw,2.25rem);letter-spacing:-.075em;line-height:1;text-decoration:none;color:var(--ink)}.wordmark span{color:var(--player)}
@@ -52,6 +56,11 @@ html[data-pausing] body,html[data-pausing] body *{cursor:auto!important}
 html[data-pausing] body button{cursor:pointer!important}
 html[data-pausing] #customCursor{display:none}
 #countdown[data-align]{font-size:1rem;letter-spacing:normal;align-items:start;padding:12px;color:var(--dot)}
+.theme-preview.blue{--preview:#0d2440;--hazard:#9cc5ff;--marker:#28e5fd}
+.theme-preview.inferno{--preview:#200e0c;--hazard:#fff0da;--marker:#ffad35}
+.theme-preview.inferno i{background:radial-gradient(circle,#fff3ad,#ff9a22 70%);box-shadow:-5px 5px 5px #ff9a32aa,-10px 10px 8px #ff4d1daa,-17px 16px 12px #b72b1477}
+@media(min-width:671px){.theme-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:670px) and (max-height:700px){.theme-preview{height:53px!important}}
 </style>
 </head>
 <body>
@@ -81,6 +90,8 @@ html[data-pausing] #customCursor{display:none}
    <button class="theme-option" data-theme-choice="midnight" aria-pressed="false"><span class="theme-preview midnight" aria-hidden="true"><i></i></span><span class="theme-label">midnight <span class="theme-indicator" aria-hidden="true">selected</span></span></button>
    <button class="theme-option" data-theme-choice="acid" aria-pressed="false"><span class="theme-preview acid" aria-hidden="true"><i></i></span><span class="theme-label">acid <span class="theme-indicator" aria-hidden="true">selected</span></span></button>
    <button class="theme-option" data-theme-choice="bubblegum" aria-pressed="false"><span class="theme-preview bubblegum" aria-hidden="true"><i></i></span><span class="theme-label">bubblegum <span class="theme-indicator" aria-hidden="true">selected</span></span></button>
+   <button class="theme-option" data-theme-choice="blue" aria-pressed="false"><span class="theme-preview blue" aria-hidden="true"><i></i></span><span class="theme-label">blue <span class="theme-indicator" aria-hidden="true">selected</span></span></button>
+   <button class="theme-option" data-theme-choice="inferno" aria-pressed="false"><span class="theme-preview inferno" aria-hidden="true"><i></i></span><span class="theme-label">inferno <span class="theme-indicator" aria-hidden="true">selected</span></span></button>
   </div>
  </div>
 </div>
@@ -124,10 +135,13 @@ function alignMouse(){
 }
 const keys=new Set(),best={easy:0,hard:0,expert:0};
 const themeButtons=[...document.querySelectorAll("[data-theme-choice]")],settings=$("settingsPanel"),app=document.querySelector("main");
-const knownThemes=["classic","midnight","acid","bubblegum"];
+const knownThemes=["classic","midnight","acid","bubblegum","blue","inferno"];
+let fireParticles=[],fireAnchor=null,fireCarry=0,flameClock=0;
+const reducedEffects=matchMedia("(prefers-reduced-motion: reduce)");
+function resetFire(){fireParticles=[];fireAnchor=null;fireCarry=0;flameClock=0}
 let theme="classic",palette={paper:"#fff",dot:"#181818",player:"#ff5438"};
 try{const stored=localStorage.getItem("dodgg.theme.v1");if(knownThemes.includes(stored))theme=stored}catch{}
-function applyTheme(name){if(!knownThemes.includes(name))return;theme=name;document.documentElement.dataset.theme=name;const css=getComputedStyle(document.documentElement);
+function applyTheme(name){if(!knownThemes.includes(name))return;theme=name;resetFire();document.documentElement.dataset.theme=name;const css=getComputedStyle(document.documentElement);
  palette={paper:css.getPropertyValue("--paper").trim(),dot:css.getPropertyValue("--dot").trim(),player:css.getPropertyValue("--player").trim()};
  document.querySelector('meta[name="theme-color"]').setAttribute("content",css.getPropertyValue("--page").trim());
  for(const b of themeButtons)b.setAttribute("aria-pressed",String(b.dataset.themeChoice===name));
@@ -139,12 +153,12 @@ try{const prior={easy:'hard',hard:'expert'};for(const m of Object.keys(best)){le
 const seconds=n=>Math.max(0,n).toFixed(2);
 const scoreHTML=n=>seconds(n)+"<span>s</span>";
 const active=()=>state==="playing"||state==="countdown";
-function setState(next){state=next;if(next!=="countdown")resuming=false;alignMouse();arena.dataset.playing=String(active());$("settingsOpen").dataset.playing=String(active());$("countdown").hidden=next!=="countdown";cursor.dataset.visible=String(!active()&&lastMouse!==null&&!touchDevice);}
+function setState(next){if(next!==state)resetFire();state=next;if(next!=="countdown")resuming=false;alignMouse();arena.dataset.playing=String(active());$("settingsOpen").dataset.playing=String(active());$("countdown").hidden=next!=="countdown";cursor.dataset.visible=String(!active()&&lastMouse!==null&&!touchDevice);}
 function show(which){for(const id of overlays)$(id).hidden=id!==which}
 function updateHUD(){$("timer").innerHTML=scoreHTML(elapsed);$("best").innerHTML=scoreHTML(best[mode]);$("modeTag").textContent=mode;$("footerMode").textContent=mode;}
 function selectMode(m){if(!MODES[m])return;mode=m;for(const b of modeButtons)b.setAttribute("aria-pressed",String(b.dataset.mode===m));try{localStorage.setItem("dodgg.v4.mode",m)}catch{}updateHUD()}
 function resetMenu(){elapsed=0;dots=[];touchId=null;keys.clear();setState("menu");show("startOverlay");updateHUD()}
-function resize(){const r=arena.getBoundingClientRect(),ow=W,oh=H;W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(active())pause("The playfield changed size.");for(const d of dots){d.x*=W/ow;d.y*=H/oh}player.x=ow>1?player.x*W/ow:W/2;player.y=oh>1?player.y*H/oh:H/2;draw()}
+function resize(){resetFire();const r=arena.getBoundingClientRect(),ow=W,oh=H;W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(active())pause("The playfield changed size.");for(const d of dots){d.x*=W/ow;d.y*=H/oh}player.x=ow>1?player.x*W/ow:W/2;player.y=oh>1?player.y*H/oh:H/2;draw()}
 new ResizeObserver(resize).observe(arena);
 function pointer(e){const r=arena.getBoundingClientRect();return {x:Math.max(player.r,Math.min(W-player.r,e.clientX-r.left)),y:Math.max(player.r,Math.min(H-player.r,e.clientY-r.top-(e.pointerType==="touch"?32:0)))}}
 function place(p){player.x=p.x;player.y=p.y}
@@ -161,15 +175,57 @@ function physics(dt){if(state!=="playing")return;elapsed+=dt;const q=difficulty(
  for(const o of dots){const ox=o.x,oy=o.y;o.x+=o.vx*dt;o.y+=o.vy*dt;if(sweptHit(px,py,player.x,player.y,ox,oy,o.x,o.y,o.r+player.r)){end("You touched a dot.");return}}
  dots=dots.filter(o=>o.x>=-80&&o.y>=-80&&o.x<=W+80&&o.y<=H+80)
 }
+// Cosmetic particles only: never enter the hazard list or collision calculations.
+function tickFire(dt){
+ if(theme!=="inferno"||!active()||reducedEffects.matches||resuming){if(fireAnchor||fireParticles.length)resetFire();return}
+ dt=Math.min(.05,Math.max(0,dt));flameClock+=dt;
+ const x=player.x,y=player.y,prev=fireAnchor||{x,y},dx=x-prev.x,dy=y-prev.y,dist=Math.hypot(dx,dy),moving=dist>.5;
+ for(const p of fireParticles){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-3*dt);p.vy-=24*dt}
+ fireParticles=fireParticles.filter(p=>p.age<p.life);
+ fireCarry+=dt*(moving?75:18);
+ const n=Math.min(12,Math.floor(fireCarry)+Math.floor(Math.min(dist,48)/6));
+ fireCarry%=1;
+ for(let i=0;i<n;i++){
+   const t=(i+.5)/n,ux=moving?dx/dist:0,uy=moving?dy/dist:1;
+   // Tail points away from travel; small rising sparks give it a living flame.
+   const jitter=(Math.random()-.5)*12,back=18+Math.random()*30;
+   fireParticles.push({x:prev.x+dx*t-ux*3-uy*jitter*.35,y:prev.y+dy*t-uy*3+ux*jitter*.35,
+     vx:-ux*back-uy*jitter*2,vy:-uy*back+ux*jitter*2-18,
+     r:3+Math.random()*6,age:0,life:.18+Math.random()*.27});
+ }
+ if(fireParticles.length>90)fireParticles.splice(0,fireParticles.length-90);
+ fireAnchor={x,y};
+}
+function drawFire(){
+ if(theme!=="inferno"||!active()||reducedEffects.matches||resuming)return;
+ ctx.save();
+ for(const p of fireParticles){
+   const t=p.age/p.life,r=Math.max(.6,p.r*(1-t*.6));
+   ctx.globalAlpha=(1-t)*(1-t)*.85;
+   const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+   g.addColorStop(0,t<.28?"#fff1a5":"#ffb32d");g.addColorStop(.42,"#ff7227");g.addColorStop(1,"rgba(255,42,8,0)");
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
 function draw(){
  ctx.clearRect(0,0,W,H);ctx.fillStyle=palette.paper;ctx.fillRect(0,0,W,H);
  if(state==="menu"||state==="ready"){const dotsPreview=[[.13,.17,10],[.87,.24,16],[.16,.80,15],[.84,.78,8]];for(const [x,y,r] of dotsPreview){ctx.fillStyle=palette.dot;ctx.beginPath();ctx.arc(W*x,H*y,Math.min(r,W*.03),0,Math.PI*2);ctx.fill()}return}
+ drawFire(); // Draw below hazards so their silhouettes remain clear.
  for(const d of dots){ctx.fillStyle=palette.dot;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill()}
- if(state!=="ended"){ctx.fillStyle=palette.player;ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill()}
+ if(state!=="ended"){
+  ctx.save();ctx.fillStyle=palette.player;
+  if(theme==="inferno"){
+    if(active()&&!reducedEffects.matches&&!resuming){ctx.shadowColor="#ff561f";ctx.shadowBlur=10+2*Math.sin(flameClock*13)}
+    const core=ctx.createRadialGradient(player.x-2,player.y-2,0,player.x,player.y,player.r);
+    core.addColorStop(0,"#fff4b3");core.addColorStop(.52,"#ffbd42");core.addColorStop(1,"#ff6a1f");ctx.fillStyle=core;
+  }
+  ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();ctx.restore()
+ }
  if(state==="ended"||state==="paused"||state==="readyResume"){ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=palette.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
 }
-function frame(now){let dt=Math.max(0,(now-lastFrame)/1000);lastFrame=now;if(state==="countdown"&&!alignMouse()){const left=Math.max(0,Math.ceil((countTo-now)/1000));$("countdown").textContent=left||"go";if(now>=countTo){setState("playing");dt=0;}}
- if(state==="playing"){if(dt>.6)pause("The game lost focus.");else{while(dt>0&&state==="playing"){const step=Math.min(dt,1/120);physics(step);dt-=step}updateHUD()}}draw();requestAnimationFrame(frame)}
+function frame(now){let dt=Math.max(0,(now-lastFrame)/1000),effectDt=dt;lastFrame=now;if(state==="countdown"&&!alignMouse()){const left=Math.max(0,Math.ceil((countTo-now)/1000));$("countdown").textContent=left||"go";if(now>=countTo){setState("playing");dt=0;}}
+ if(state==="playing"){if(dt>.6)pause("The game lost focus.");else{while(dt>0&&state==="playing"){const step=Math.min(dt,1/120);physics(step);dt-=step}updateHUD()}}tickFire(effectDt);draw();requestAnimationFrame(frame)}
 function end(reason){if(!["playing","countdown","paused","readyResume"].includes(state))return;setState("ended");touchId=null;keys.clear();const record=elapsed>best[mode]&&elapsed>.1;if(record){best[mode]=elapsed;try{localStorage.setItem("dodgg.v4.best."+mode,String(elapsed))}catch{}}
  $("score").innerHTML=scoreHTML(elapsed);$("resultBest").textContent=seconds(best[mode])+"s";$("endMode").textContent=mode;$("record").hidden=!record;$("reason").textContent=reason;$("copy").textContent="copy score";show("endOverlay");updateHUD();$("again").focus({preventScroll:true})}
 function pause(reason){if(!active())return;pausedFrom=state;remainingCountdown=state==="countdown"?Math.max(.2,(countTo-performance.now())/1000):1;setState("paused");touchId=null;keys.clear();$("pauseHint").textContent=reason||"Ready when you are.";show("pauseOverlay")}
