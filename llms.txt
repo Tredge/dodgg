@@ -1,0 +1,9 @@
+# DODGG
+
+> Dodge moving dots and beat your best survival time in DODGG. Play free in your browser with a mouse, keyboard or touchscreen on Easy, Hard or Expert.
+
+## Game
+
+- [Play DODGG](https://dodgg.win/): Choose a difficulty and steer your dot around the moving dots. A collision ends the run.
+
+Use the mouse, arrow keys or WASD. On touchscreens, hold and drag on the playfield. Each difficulty has its own personal best saved in the browser.
