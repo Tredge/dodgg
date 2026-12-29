@@ -48,6 +48,10 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:12px;fo
 .right-hud{justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,2vw,32px);min-width:0}.best-hud{align-items:center;justify-items:end;text-align:right;gap:6px;white-space:nowrap}.best-hud strong{font-size:clamp(1.2rem,2.3vw,1.6rem)}.game-header .settings-toggle{flex:none;min-height:42px}
 @media(max-width:670px){.game-header{gap:6px;min-height:44px}.timer-hud{min-width:0;gap:4px}.timer-label{gap:4px;font-size:9px}.timer-label .mode-tag{font-size:9px;padding:3px 5px}.timer-hud strong{font-size:1.55rem}.right-hud{gap:7px}.best-hud{gap:4px}.best-hud label{font-size:0}.best-hud label:after{content:"Best";font-size:10px}.best-hud strong{font-size:1.12rem}.game-header .settings-toggle{width:36px;height:36px;min-height:36px}.game-header .wordmark{font-size:1.65rem}}
 @media(max-width:350px){.game-header{gap:3px}.game-header .wordmark{font-size:1.4rem}.right-hud{gap:5px}.game-header .settings-toggle{width:31px;height:31px;min-height:31px}.timer-hud strong{font-size:1.38rem}.best-hud strong{font-size:.98rem}}
+html[data-pausing] body,html[data-pausing] body *{cursor:auto!important}
+html[data-pausing] body button{cursor:pointer!important}
+html[data-pausing] #customCursor{display:none}
+#countdown[data-align]{font-size:1rem;letter-spacing:normal;align-items:start;padding:12px;color:var(--dot)}
 </style>
 </head>
 <body>
@@ -103,6 +107,21 @@ const $=id=>document.getElementById(id),arena=$("arena"),canvas=$("field"),ctx=c
 const touchDevice=matchMedia("(pointer:coarse)").matches,player={x:0,y:0,r:8};
 const overlays=["startOverlay","touchOverlay","pauseOverlay","endOverlay"],modeButtons=[...document.querySelectorAll("[data-mode]")];
 let W=1,H=1,dpr=1,state="menu",dots=[],elapsed=0,spawnIn=0,lastFrame=0,countTo=0,touchId=null,pausedFrom="playing",keyboard=false,remainingCountdown=2,mode="easy",lastMouse=null;
+let resuming=false,mouseDetached=false,touchOffset=null;
+function nearPlayer(e){
+ const r=arena.getBoundingClientRect();
+ return e && Math.hypot(e.clientX-r.left-player.x,e.clientY-r.top-player.y)<=player.r;
+}
+function alignMouse(){
+ const waiting=resuming&&!keyboard&&touchId===null&&!nearPlayer(lastMouse);
+ $("countdown").toggleAttribute("data-align",waiting);
+ document.documentElement.toggleAttribute("data-pausing",waiting||state==="paused"||(active()&&mouseDetached));
+ if(waiting){
+   $("countdown").textContent="Move your cursor back to your dot";
+   countTo=performance.now()+remainingCountdown*1000;
+ }
+ return waiting;
+}
 const keys=new Set(),best={easy:0,hard:0,expert:0};
 const themeButtons=[...document.querySelectorAll("[data-theme-choice]")],settings=$("settingsPanel"),app=document.querySelector("main");
 const knownThemes=["classic","midnight","acid","bubblegum"];
@@ -120,7 +139,7 @@ try{const prior={easy:'hard',hard:'expert'};for(const m of Object.keys(best)){le
 const seconds=n=>Math.max(0,n).toFixed(2);
 const scoreHTML=n=>seconds(n)+"<span>s</span>";
 const active=()=>state==="playing"||state==="countdown";
-function setState(next){state=next;arena.dataset.playing=String(active());$("settingsOpen").dataset.playing=String(active());$("countdown").hidden=next!=="countdown";cursor.dataset.visible=String(!active()&&lastMouse!==null&&!touchDevice);}
+function setState(next){state=next;if(next!=="countdown")resuming=false;alignMouse();arena.dataset.playing=String(active());$("settingsOpen").dataset.playing=String(active());$("countdown").hidden=next!=="countdown";cursor.dataset.visible=String(!active()&&lastMouse!==null&&!touchDevice);}
 function show(which){for(const id of overlays)$(id).hidden=id!==which}
 function updateHUD(){$("timer").innerHTML=scoreHTML(elapsed);$("best").innerHTML=scoreHTML(best[mode]);$("modeTag").textContent=mode;$("footerMode").textContent=mode;}
 function selectMode(m){if(!MODES[m])return;mode=m;for(const b of modeButtons)b.setAttribute("aria-pressed",String(b.dataset.mode===m));try{localStorage.setItem("dodgg.v4.mode",m)}catch{}updateHUD()}
@@ -130,7 +149,7 @@ new ResizeObserver(resize).observe(arena);
 function pointer(e){const r=arena.getBoundingClientRect();return {x:Math.max(player.r,Math.min(W-player.r,e.clientX-r.left)),y:Math.max(player.r,Math.min(H-player.r,e.clientY-r.top-(e.pointerType==="touch"?32:0)))}}
 function place(p){player.x=p.x;player.y=p.y}
 function moveTo(p){if(state==="playing"&&dots.some(d=>sweptHit(player.x,player.y,p.x,p.y,d.x,d.y,d.x,d.y,d.r+player.r))){place(p);end("You touched a dot.");return}place(p)}
-function begin(p){elapsed=0;dots=[];spawnIn=0;place(p);lastFrame=performance.now();countTo=lastFrame+2000;remainingCountdown=2;show(null);setState("countdown");updateHUD();$("countdown").textContent="2"}
+function begin(p){mouseDetached=false;touchOffset=null;elapsed=0;dots=[];spawnIn=0;place(p);lastFrame=performance.now();countTo=lastFrame+2000;remainingCountdown=2;show(null);setState("countdown");updateHUD();$("countdown").textContent="2"}
 function requestStart(e){keyboard=!!(e?.type==="keydown"||e?.detail===0);if(touchDevice&&!keyboard){$("touchOverlay").querySelector("h2").textContent="touch and hold.";show("touchOverlay");setState("ready");return}const p=keyboard?{x:W/2,y:H/2}:pointer(e);begin(p)}
 function spawn(){const q=difficulty(mode,elapsed),scale=Math.max(.7,Math.min(1,Math.min(W,H)/450)),r=(8+Math.random()*11)*scale,margin=r+10;let x,y;switch(Math.floor(Math.random()*4)){case 0:x=-margin;y=Math.random()*H;break;case 1:x=W+margin;y=Math.random()*H;break;case 2:x=Math.random()*W;y=-margin;break;default:x=Math.random()*W;y=H+margin;}
  let tx,ty;if(Math.random()<q.aim){tx=player.x+(Math.random()-.5)*Math.min(160,W*.36);ty=player.y+(Math.random()-.5)*Math.min(160,H*.36)}else{tx=W*(.1+Math.random()*.8);ty=H*(.1+Math.random()*.8)}
@@ -149,22 +168,37 @@ function draw(){
  if(state!=="ended"){ctx.fillStyle=palette.player;ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill()}
  if(state==="ended"||state==="paused"||state==="readyResume"){ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=palette.paper;ctx.fillRect(0,0,W,H);ctx.restore()}
 }
-function frame(now){let dt=Math.max(0,(now-lastFrame)/1000);lastFrame=now;if(state==="countdown"){const left=Math.max(0,Math.ceil((countTo-now)/1000));$("countdown").textContent=left||"go";if(now>=countTo){setState("playing");dt=0;}}
+function frame(now){let dt=Math.max(0,(now-lastFrame)/1000);lastFrame=now;if(state==="countdown"&&!alignMouse()){const left=Math.max(0,Math.ceil((countTo-now)/1000));$("countdown").textContent=left||"go";if(now>=countTo){setState("playing");dt=0;}}
  if(state==="playing"){if(dt>.6)pause("The game lost focus.");else{while(dt>0&&state==="playing"){const step=Math.min(dt,1/120);physics(step);dt-=step}updateHUD()}}draw();requestAnimationFrame(frame)}
 function end(reason){if(!["playing","countdown","paused","readyResume"].includes(state))return;setState("ended");touchId=null;keys.clear();const record=elapsed>best[mode]&&elapsed>.1;if(record){best[mode]=elapsed;try{localStorage.setItem("dodgg.v4.best."+mode,String(elapsed))}catch{}}
  $("score").innerHTML=scoreHTML(elapsed);$("resultBest").textContent=seconds(best[mode])+"s";$("endMode").textContent=mode;$("record").hidden=!record;$("reason").textContent=reason;$("copy").textContent="copy score";show("endOverlay");updateHUD();$("again").focus({preventScroll:true})}
 function pause(reason){if(!active())return;pausedFrom=state;remainingCountdown=state==="countdown"?Math.max(.2,(countTo-performance.now())/1000):1;setState("paused");touchId=null;keys.clear();$("pauseHint").textContent=reason||"Ready when you are.";show("pauseOverlay")}
 function resume(e){if(touchDevice&&!keyboard){setState("readyResume");show("touchOverlay");$("touchOverlay").querySelector("h2").textContent="touch and hold to resume.";return}
- if(!keyboard&&lastMouse)place(pointer(lastMouse));show(null);const now=performance.now();countTo=now+(pausedFrom==="countdown"?remainingCountdown:1)*1000;lastFrame=now;setState("countdown");$("countdown").textContent=Math.ceil((countTo-now)/1000)}
-document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;lastMouse={clientX:e.clientX,clientY:e.clientY,pointerType:"mouse"};cursor.style.left=e.clientX+"px";cursor.style.top=e.clientY+"px";cursor.dataset.visible=String(!active());},{passive:true});
+ resuming=true;mouseDetached=keyboard;show(null);const now=performance.now();countTo=now+(pausedFrom==="countdown"?remainingCountdown:1)*1000;lastFrame=now;setState("countdown");$("countdown").textContent=Math.ceil((countTo-now)/1000);alignMouse()}
+document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;lastMouse={clientX:e.clientX,clientY:e.clientY,pointerType:"mouse"};if(resuming)alignMouse();cursor.style.left=e.clientX+"px";cursor.style.top=e.clientY+"px";cursor.dataset.visible=String(!active());},{passive:true});
 document.addEventListener("pointerleave",()=>{cursor.dataset.visible="false";lastMouse=null});
-arena.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&e.pointerId!==touchId)return;if(active()){keyboard=false;moveTo(pointer(e))}});
+arena.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&e.pointerId!==touchId)return;if(touchId!==null&&e.pointerType!=="touch")return;if(!active())return;
+ if(e.pointerType==="touch"){
+   if(resuming){anchorTouch(e);return}
+   if(touchOffset){
+     const p=pointer({clientX:e.clientX+touchOffset.x,clientY:e.clientY+touchOffset.y});
+     moveTo(p);return;
+   }
+ }
+ if(resuming)return;
+ if(mouseDetached&&!nearPlayer(e))return;
+ if(mouseDetached){mouseDetached=false;alignMouse()}
+ keyboard=false;moveTo(pointer(e))});
 arena.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch"&&!keyboard&&state==="playing")end("Your cursor left the playfield.");else if(e.pointerType!=="touch"&&!keyboard&&state==="countdown")pause("Keep your cursor inside the playfield.")});
-arena.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;if(e.pointerType==="touch"&&(state==="ready"||state==="readyResume")){e.preventDefault();touchId=e.pointerId;arena.setPointerCapture(touchId);if(state==="readyResume"){place(pointer(e));show(null);countTo=performance.now()+1000;lastFrame=performance.now();setState("countdown");$("countdown").textContent="1"}else begin(pointer(e))}});
+function anchorTouch(e){
+ const r=arena.getBoundingClientRect();
+ touchOffset={x:r.left+player.x-e.clientX,y:r.top+player.y-e.clientY};
+}
+arena.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;if(e.pointerType==="touch"&&(state==="ready"||state==="readyResume")){e.preventDefault();touchId=e.pointerId;arena.setPointerCapture(touchId);if(state==="readyResume"){anchorTouch(e);resuming=true;mouseDetached=false;show(null);countTo=performance.now()+1000;lastFrame=performance.now();setState("countdown");$("countdown").textContent="1"}else begin(pointer(e))}});
 function released(e){if(e.pointerId===touchId){touchId=null;if(active())end("You lifted your finger.")}}
 arena.addEventListener("pointerup",released);arena.addEventListener("pointercancel",released);
 window.addEventListener("blur",()=>{cursor.dataset.visible="false";lastMouse=null;pause("The game lost focus.")});document.addEventListener("visibilitychange",()=>{if(document.hidden)pause("The game lost focus.")});
-window.addEventListener("keydown",e=>{if(!settings.hidden){if(e.key==="Escape"){e.preventDefault();closeSettings()}else if(e.key==="Tab"){const controls=[$("settingsClose"),...themeButtons],i=controls.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();controls[controls.length-1].focus()}else if(!e.shiftKey&&i===controls.length-1){e.preventDefault();controls[0].focus()}}return}if(e.repeat)return;if(e.code==="Space"&&!e.target.closest("button")){e.preventDefault();if(state==="menu"||state==="ended")requestStart(e);else if(state==="paused")resume(e)}if((e.key==="p"||e.key==="Escape")&&active()){e.preventDefault();pause()}else if((e.key==="p"||e.key==="Escape")&&state==="paused"){e.preventDefault();resume(e)}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","w","a","s","d"].includes(e.key)&&active()){e.preventDefault();keys.add(e.key);keyboard=true}});
+window.addEventListener("keydown",e=>{if(!settings.hidden){if(e.key==="Escape"){e.preventDefault();closeSettings()}else if(e.key==="Tab"){const controls=[$("settingsClose"),...themeButtons],i=controls.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();controls[controls.length-1].focus()}else if(!e.shiftKey&&i===controls.length-1){e.preventDefault();controls[0].focus()}}return}if(e.repeat)return;if(e.code==="Space"&&!e.target.closest("button")){e.preventDefault();if(state==="menu"||state==="ended")requestStart(e);else if(state==="paused")resume(e)}if((e.key==="p"||e.key==="Escape")&&active()){e.preventDefault();pause()}else if((e.key==="p"||e.key==="Escape")&&state==="paused"){e.preventDefault();resume(e)}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","w","a","s","d"].includes(e.key)&&active()){e.preventDefault();keys.add(e.key);if(resuming)mouseDetached=true;keyboard=true}});
 window.addEventListener("keyup",e=>keys.delete(e.key));
 modeButtons.forEach(b=>b.addEventListener("click",()=>selectMode(b.dataset.mode)));
 $("settingsOpen").addEventListener("click",openSettings);$("settingsClose").addEventListener("click",closeSettings);settings.addEventListener("click",e=>{if(e.target===settings)closeSettings()});themeButtons.forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeChoice)));
